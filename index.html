@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Happy Birthday, Nani! | जन्मदिन मुबारक हो नानी!</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <script src="https://www.youtube.com/iframe_api" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body class="theme-marigold">
+
+  <!-- Animated Changing Background Canvas & Floating Particles -->
+  <div id="dynamic-bg" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div id="floating-elements"></div>
+  </div>
+
+  <!-- Hidden YouTube Audio Player (Loops https://youtu.be/smVZaeapiYM) -->
+  <div id="yt-audio-wrapper" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 1: HAPPY BIRTHDAY WELCOME SPLASH (ENGLISH & HINDI)
+       ========================================================= -->
+  <section id="welcome-screen" class="welcome-overlay active" aria-label="Birthday Greeting">
+    <div class="welcome-card">
+      <div class="welcome-badge">Celebrating Our Favorite Superstar</div>
+
+      <h1 class="welcome-title-en">Happy Birthday, Nani!</h1>
+      <h2 class="welcome-title-hi" lang="hi">जन्मदिन की हार्दिक शुभकामनाएँ, नानी!</h2>
+
+      <div class="welcome-wishes">
+        <p class="wish-en">
+          Wishing the brightest, wisest, and funniest pillar of our family a day filled with endless laughter, warm hugs, and zero stress!
+        </p>
+        <p class="wish-hi" lang="hi">
+          हमारे पूरे परिवार की जान, हमारी प्यारी नानी को जन्मदिन की ढेर सारी बधाइयाँ! ईश्वर आपको हमेशा स्वस्थ, खुशहाल और मुस्कुराता हुआ रखे। आपका प्यार और आशीर्वाद यूँ ही हम सब पर बना रहे!
+        </p>
+      </div>
+
+      <div class="welcome-actions">
+        <button id="btn-enter-site" class="btn-primary btn-glow" type="button">
+          Open Your Birthday Surprise &amp; Start Music
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PERSISTENT TOP CONTROL & NAVIGATION BAR
+       ========================================================= -->
+  <header id="top-bar" class="top-bar hidden">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">👑</span>
+      <span class="brand-text">Nani's Birthday Bash</span>
+    </div>
+
+    <nav class="main-nav" aria-label="Primary Navigation">
+      <button class="nav-btn active" data-target="page-memories" type="button">
+        Scattered Memories
+      </button>
+      <button class="nav-btn" data-target="page-games" type="button">
+        Quirky Games
+      </button>
+      <button class="nav-btn" data-target="page-about" type="button">
+        Instructions &amp; About
+      </button>
+    </nav>
+
+    <div class="utility-controls">
+      <!-- Music Controls -->
+      <div class="music-box" role="group" aria-label="Background Music Controls">
+        <span id="music-status-dot" class="status-dot" title="Music Status"></span>
+        <button id="btn-music-toggle" class="ctrl-btn" type="button" aria-label="Stop or Play Music">
+          Stop Music
+        </button>
+        <button id="btn-music-restart" class="ctrl-btn" type="button" aria-label="Restart Music">
+          Restart Music
+        </button>
+      </div>
+
+      <!-- Changing Background Controls -->
+      <button id="btn-change-bg" class="ctrl-btn ctrl-accent" type="button" title="Switch Background Theme">
+        Change Background
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN APP CONTAINER
+       ========================================================= -->
+  <main id="app-container" class="app-container hidden">
+
+    <!-- -------------------------------------------------------
+         PAGE 1: SCATTERED INTERACTIVE PHOTOS + CANDLE WIDGET
+         ------------------------------------------------------- -->
+    <section id="page-memories" class="page-view active" aria-label="Scattered Photo Memories">
+      <div class="page-header">
+        <h2>Nani's Scattered Hall of Fame</h2>
+        <p class="interaction-guide">
+          <strong>1 Tap / Click:</strong> Enlarge Photo &nbsp;|&nbsp;
+          <strong>2 Taps / Double-Click:</strong> Flip Photo for a Cheeky Nani Roast!
+        </p>
+      </div>
+
+      <!-- Interactive Candle & Confetti Mini-Bar -->
+      <div class="candle-banner">
+        <div class="mini-candle" aria-hidden="true">
+          <div class="flame" id="flame"></div>
+          <div class="wick"></div>
+          <div class="candle-stick"></div>
+        </div>
+        <div class="candle-info">
+          <span id="wish-status">Make a wish &amp; blow out the candle!</span>
+          <div class="candle-btns">
+            <button id="btn-candle" class="btn-small btn-primary" type="button">Blow Out Candle</button>
+            <button id="btn-confetti" class="btn-small btn-secondary" type="button">Pop Confetti</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scattered 5-Photo Arena (Ordered Photo_1.png to Photo_5.png) -->
+      <div id="scattered-board" class="scattered-board">
+
+        <!-- PHOTO 1 -->
+        <article class="photo-node" id="node-1" data-photo="1" tabindex="0" aria-label="Photo 1: Single tap to enlarge, double tap to flip">
+          <div class="photo-card-inner">
+            <div class="photo-front">
+              <span class="photo-tag">#1</span>
+              <img src="Photo_1.png" alt="Photo 1 - Nani hugging Avik and Peehu in one chair" />
+              <div class="photo-label">The Double-Hug Hold</div>
+            </div>
+            <div class="photo-back">
+              <span class="roast-badge">Nani Roast #1</span>
+              <h3>Single-Handed Security System</h3>
+              <p>
+                Nani casually holding both Avik and Peehu in one tiny plastic chair with grip strength stronger than industrial superglue—while Avik looks like he's questioning all his life choices and Peehu is already plotting dessert!
+              </p>
+              <span class="flip-back-hint">Double-tap to bring the photo back</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PHOTO 2 -->
+        <article class="photo-node" id="node-2" data-photo="2" tabindex="0" aria-label="Photo 2: Single tap to enlarge, double tap to flip">
+          <div class="photo-card-inner">
+            <div class="photo-front">
+              <span class="photo-tag">#2</span>
+              <img src="Photo_2.png" alt="Photo 2 - Sunny outdoor family selfie with Nani" />
+              <div class="photo-label">The Sun-Kissed Squad</div>
+            </div>
+            <div class="photo-back">
+              <span class="roast-badge">Nani Roast #2</span>
+              <h3>Stealing All the Good Lighting</h3>
+              <p>
+                Notice how Nani grabbed the prime golden-hour spot on the left before anyone else was even ready? Even the sun had to throw in a dramatic lens flare just to compete with Nani's million-watt grin!
+              </p>
+              <span class="flip-back-hint">Double-tap to bring the photo back</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PHOTO 3 -->
+        <article class="photo-node" id="node-3" data-photo="3" tabindex="0" aria-label="Photo 3: Single tap to enlarge, double tap to flip">
+          <div class="photo-card-inner">
+            <div class="photo-front">
+              <span class="photo-tag">#3</span>
+              <img src="Photo_3.png" alt="Photo 3 - Nani with Mausi, Mausaji, and family at an evening celebration" />
+              <div class="photo-label">VIP Party Night</div>
+            </div>
+            <div class="photo-back">
+              <span class="roast-badge">Nani Roast #3</span>
+              <h3>Chief Catering Inspector</h3>
+              <p>
+                Dressed to outshine the chandeliers! Nani walked into this party smiling like the Chief Guest, though we all know she was secretly evaluating whether the paneer was soft enough and who needed a second helping.
+              </p>
+              <span class="flip-back-hint">Double-tap to bring the photo back</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PHOTO 4 -->
+        <article class="photo-node" id="node-4" data-photo="4" tabindex="0" aria-label="Photo 4: Single tap to enlarge, double tap to flip">
+          <div class="photo-card-inner">
+            <div class="photo-front">
+              <span class="photo-tag">#4</span>
+              <img src="Photo_4.png" alt="Photo 4 - Close-up selfie of Nani and Mother smiling" />
+              <div class="photo-label">Copy-Paste Smiles</div>
+            </div>
+            <div class="photo-back">
+              <span class="roast-badge">Nani Roast #4</span>
+              <h3>The Original Copy-Paste Inventor</h3>
+              <p>
+                Scientists are still trying to figure out how Nani cloned her exact smile onto her daughter! Honestly, she should have filed a copyright patent before letting her daughter borrow her whole face!
+              </p>
+              <span class="flip-back-hint">Double-tap to bring the photo back</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- PHOTO 5 -->
+        <article class="photo-node" id="node-5" data-photo="5" tabindex="0" aria-label="Photo 5: Single tap to enlarge, double tap to flip">
+          <div class="photo-card-inner">
+            <div class="photo-front">
+              <span class="photo-tag">#5</span>
+              <img src="Photo_5.png" alt="Photo 5 - Vintage outdoor stage photo of Nani with young daughter and husband" />
+              <div class="photo-label">Vintage Stage Boss</div>
+            </div>
+            <div class="photo-back">
+              <span class="roast-badge">Nani Secret #5</span>
+              <h3>Strict Principal Posture Since Day 1</h3>
+              <p>
+                Proof that Nani has been supervising podiums, microphones, and family photo-ops with legendary grace and boss-level posture since the classic film-camera era. Truly timeless!
+              </p>
+              <span class="flip-back-hint">Double-tap to bring the photo back</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         PAGE 2: QUIRKY MOBILE & LAPTOP MINI-GAMES
+         ------------------------------------------------------- -->
+    <section id="page-games" class="page-view hidden" aria-label="Quirky Birthday Mini-Games">
+      <div class="page-header">
+        <h2>Nani's Quirky Birthday Arcade</h2>
+        <p>Works with touchscreens, mice, and keyboards across phones, tablets, and computers!</p>
+      </div>
+
+      <div class="games-grid">
+
+        <!-- GAME 1: CATCH NANI'S LADDOOS & CHAI -->
+        <div class="game-card">
+          <h3>1. Catch Nani's Chai &amp; Laddoos</h3>
+          <p class="game-desc">Tap/drag on your screen (or move your mouse / arrow keys) to catch treats and dodge bitter karela!</p>
+          <div class="game-hud">
+            <span>Score: <strong id="catcher-score">0</strong></span>
+            <span>Time: <strong id="catcher-time">30</strong>s</span>
+          </div>
+          <canvas id="catcher-canvas" width="320" height="360" aria-label="Catch Nani's Treats Game"></canvas>
+          <button id="btn-start-catcher" class="btn-primary" type="button">Start Treat Catcher</button>
+        </div>
+
+        <!-- GAME 2: NANI'S QUIRKY BLESSING & DIALOGUE SPINNER -->
+        <div class="game-card">
+          <h3>2. Nani's Iconic Dialogue Wheel</h3>
+          <p class="game-desc">Spin the wheel to unlock one of Nani's signature quotes or a VIP birthday perk!</p>
+          <div id="spinner-display" class="spinner-box">
+            <div id="spinner-icon" class="spinner-emoji">🎡</div>
+            <p id="spinner-result">Tap "Spin Wheel" for Nani's wisdom!</p>
+          </div>
+          <button id="btn-spin-wheel" class="btn-primary" type="button">Spin Wheel</button>
+        </div>
+
+        <!-- GAME 3: NANI'S FAVORITES MEMORY MATCH -->
+        <div class="game-card">
+          <h3>3. Nani's Favorites Memory Match</h3>
+          <p class="game-desc">Tap two cards at a time to match Nani's favorite things in the fewest moves!</p>
+          <div class="game-hud">
+            <span>Moves: <strong id="memory-moves">0</strong></span>
+            <span>Pairs: <strong id="memory-pairs">0</strong>/6</span>
+          </div>
+          <div id="memory-grid" class="memory-grid" role="grid" aria-label="Memory Match Cards"></div>
+          <button id="btn-reset-memory" class="btn-secondary" type="button">Reset Cards</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         PAGE 3: INSTRUCTIONS & ABOUT WEBSITE (ENGLISH + HINDI TOGGLE)
+         ------------------------------------------------------- -->
+    <section id="page-about" class="page-view hidden" aria-label="Instructions and About Website">
+      <div class="about-card">
+        <div class="about-header-row">
+          <h2>Instructions &amp; About This Website</h2>
+          <button id="btn-toggle-hindi-about" class="btn-primary" type="button" aria-expanded="false">
+            हिंदी में जानकारी देखें (Reveal in Hindi)
+          </button>
+        </div>
+
+        <!-- English Instructions & About (Visible by Default) -->
+        <div id="about-english" class="about-content">
+          <h3>About This Tribute</h3>
+          <p>
+            This interactive birthday web app was custom-crafted for Nani to celebrate her special day across every phone, tablet, Mac, Windows, and Linux device. It brings together favorite family memories, lighthearted humor, festive music, and mini-games in one place.
+          </p>
+
+          <h3>How to Use Every Feature</h3>
+          <ul class="instruction-list">
+            <li>
+              <strong>1. Scattered Memory Photos (Photos 1 to 5):</strong> Five cherished photos are scattered across the main board. <strong>Tap or click once</strong> on any photo to enlarge it for a closer look. <strong>Tap or click twice (double-tap / double-click)</strong> on a photo to flip it around—hiding the picture and revealing a playful, respectful roast about Nani! Double-tap again to flip the photo back.
+            </li>
+            <li>
+              <strong>2. Looping Birthday Music:</strong> The background song plays automatically on loop once you enter. Use the <strong>Stop Music / Play Music</strong> button at the top to pause or resume, or hit <strong>Restart Music</strong> to play it from the beginning.
+            </li>
+            <li>
+              <strong>3. Changing Backgrounds &amp; Candle:</strong> Tap <strong>Change Background</strong> in the top bar anytime to cycle through festive color moods, or blow out the birthday candle to trigger celebratory confetti.
+            </li>
+            <li>
+              <strong>4. Quirky Mini-Games:</strong> Switch to the <strong>Quirky Games</strong> tab to catch flying laddoos and chai, spin Nani's iconic dialogue wheel, or play the memory card match game using either touch controls or a mouse/keyboard.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Hindi Instructions & About (Revealed on Button Click) -->
+        <div id="about-hindi" class="about-content hindi-panel hidden" lang="hi">
+          <h3>इस वेबसाइट के बारे में और उपयोग करने के निर्देश</h3>
+          <p>
+            यह इंटरैक्टिव जन्मदिन वेबसाइट खास तौर पर हमारी प्यारी नानी के जन्मदिन का जश्न मनाने के लिए बनाई गई है। यह किसी भी मोबाइल फोन, टैबलेट या कंप्यूटर पर आसानी से चलती है और इसमें परिवार की यादें, हँसी-मज़ाक, संगीत और मज़ेदार खेल शामिल हैं।
+          </p>
+
+          <h3>वेबसाइट का उपयोग कैसे करें:</h3>
+          <ul class="instruction-list">
+            <li>
+              <strong>1. बिखरी हुई यादगार तस्वीरें (फोटो 1 से 5):</strong> मुख्य पेज पर परिवार की 5 खास तस्वीरें बिखरी हुई हैं। किसी भी फोटो को बड़ा करके देखने के लिए उस पर <strong>एक बार टैप (क्लिक)</strong> करें। फोटो को पलटने के लिए उस पर <strong>दो बार जल्दी-जल्दी टैप (डबल-क्लिक)</strong> करें—इससे फोटो छिप जाएगी और नानी के बारे में एक प्यारा और मज़ाकिया संदेश दिखाई देगा! फोटो वापस देखने के लिए फिर से डबल-टैप करें।
+            </li>
+            <li>
+              <strong>2. जन्मदिन का संगीत (लगातार चलने वाला गाना):</strong> वेबसाइट खुलते ही पृष्ठभूमि में जन्मदिन का संगीत अपने आप चलने लगता है। ऊपर दिए गए <strong>Stop Music</strong> बटन से आप संगीत रोक या फिर से चला सकते हैं, और <strong>Restart Music</strong> बटन से गाने को शुरू से बजा सकते हैं।
+            </li>
+            <li>
+              <strong>3. बदलता बैकग्राउंड और मोमबत्ती:</strong> ऊपर दिए गए <strong>Change Background</strong> बटन को दबाकर आप पेज के रंग और माहौल बदल सकते हैं, और जन्मदिन की मोमबत्ती बुझाकर स्क्रीन पर रंग-बिरंगी कंफ़ेद्दी (Confetti) उड़ा सकते हैं।
+            </li>
+            <li>
+              <strong>4. मज़ेदार खेल (Quirky Games):</strong> ऊपर <strong>Quirky Games</strong> टैब पर जाकर आप नानी के पसंदीदा लड्डू और चाय पकड़ने वाला गेम, नानी के मज़ेदार डायलॉग का पहिया (Spinner), और कार्ड मिलान (Memory Match) खेल सकते हैं।
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Backdrop Overlay for Single-Click Enlarged Photo -->
+  <div id="zoom-backdrop" class="zoom-backdrop hidden" aria-hidden="true"></div>
+
+</body>
+</html>

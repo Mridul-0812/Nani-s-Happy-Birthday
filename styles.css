@@ -1,0 +1,1187 @@
+/* =========================================================
+   1. CSS VARIABLES & MULTI-THEME PALETTES
+   ========================================================= */
+   :root {
+    --bg-grad-1: #fff5e4;
+    --bg-grad-2: #ffe3b3;
+    --bg-grad-3: #ffd1a9;
+    --orb-1: rgba(255, 166, 43, 0.35);
+    --orb-2: rgba(232, 93, 4, 0.25);
+    --orb-3: rgba(255, 209, 102, 0.4);
+  
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-solid: #ffffff;
+    --surface-alt: #fffaf2;
+    --ink: #2b1d14;
+    --ink-muted: #665043;
+    --primary: #d94e1f;
+    --primary-dark: #a83510;
+    --primary-glow: rgba(217, 78, 31, 0.38);
+    --accent: #e09f1f;
+    --accent-soft: rgba(224, 159, 31, 0.16);
+    --border-subtle: rgba(43, 29, 20, 0.12);
+    --shadow-lg: 0 20px 45px rgba(43, 29, 20, 0.16);
+    --shadow-md: 0 10px 26px rgba(43, 29, 20, 0.12);
+  
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-hindi: "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif;
+  }
+  
+  /* Theme 2: Royal Peacock & Magenta */
+  body.theme-royal {
+    --bg-grad-1: #f5eeff;
+    --bg-grad-2: #e3d0ff;
+    --bg-grad-3: #ffd6e8;
+    --orb-1: rgba(157, 78, 221, 0.3);
+    --orb-2: rgba(255, 77, 148, 0.24);
+    --orb-3: rgba(72, 191, 227, 0.3);
+    --primary: #7b2cbf;
+    --primary-dark: #5a189a;
+    --primary-glow: rgba(123, 44, 191, 0.36);
+    --accent: #e83e8c;
+    --accent-soft: rgba(232, 62, 140, 0.15);
+  }
+  
+  /* Theme 3: Festive Emerald & Gold */
+  body.theme-emerald {
+    --bg-grad-1: #eafaf1;
+    --bg-grad-2: #c9f2dc;
+    --bg-grad-3: #fef3c7;
+    --orb-1: rgba(16, 185, 129, 0.28);
+    --orb-2: rgba(245, 158, 11, 0.25);
+    --orb-3: rgba(52, 211, 153, 0.3);
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --primary-glow: rgba(15, 118, 110, 0.35);
+    --accent: #d97706;
+    --accent-soft: rgba(217, 119, 6, 0.15);
+  }
+  
+  /* Theme 4: Starlight Disco Night */
+  body.theme-starlight {
+    --bg-grad-1: #161329;
+    --bg-grad-2: #241b44;
+    --bg-grad-3: #381d4a;
+    --orb-1: rgba(255, 190, 11, 0.22);
+    --orb-2: rgba(251, 86, 7, 0.22);
+    --orb-3: rgba(131, 56, 236, 0.28);
+    --surface: rgba(34, 27, 62, 0.88);
+    --surface-solid: #231c42;
+    --surface-alt: #2c2352;
+    --ink: #fff8f0;
+    --ink-muted: #d4c8e8;
+    --primary: #ff9f1c;
+    --primary-dark: #e07a00;
+    --primary-glow: rgba(255, 159, 28, 0.4);
+    --accent: #ff4d6d;
+    --accent-soft: rgba(255, 77, 109, 0.2);
+    --border-subtle: rgba(255, 255, 255, 0.16);
+  }
+  
+  /* =========================================================
+     2. GLOBAL RESET & CROSS-DEVICE TOUCH / DESKTOP BASICS
+     ========================================================= */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+  
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
+    background-size: 200% 200%;
+    animation: gradientShift 16s ease infinite;
+    transition: color 0.4s ease, background 0.6s ease;
+    overflow-x: hidden;
+  }
+  
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  
+  .hidden {
+    display: none !important;
+  }
+  
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    border: none;
+    transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  
+  button:active {
+    transform: scale(0.96);
+  }
+  
+  /* Keep YouTube player functional for audio without blocking UI */
+  #yt-audio-wrapper {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    bottom: 0;
+    left: 0;
+    opacity: 0.01;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: -1;
+  }
+  
+  /* =========================================================
+     3. DYNAMIC AMBIENT BACKGROUND & FLOATING ORBS
+     ========================================================= */
+  #dynamic-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  
+  .bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(55px);
+    animation: floatOrb 18s ease-in-out infinite alternate;
+  }
+  
+  .orb-1 {
+    width: 44vmax;
+    height: 44vmax;
+    background: var(--orb-1);
+    top: -12%;
+    left: -10%;
+  }
+  
+  .orb-2 {
+    width: 38vmax;
+    height: 38vmax;
+    background: var(--orb-2);
+    bottom: -10%;
+    right: -8%;
+    animation-delay: -6s;
+  }
+  
+  .orb-3 {
+    width: 30vmax;
+    height: 30vmax;
+    background: var(--orb-3);
+    top: 40%;
+    left: 35%;
+    animation-delay: -11s;
+  }
+  
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, -35px) scale(1.12); }
+  }
+  
+  #floating-elements {
+    position: absolute;
+    inset: 0;
+  }
+  
+  .floating-sparkle {
+    position: absolute;
+    font-size: 1.35rem;
+    opacity: 0.55;
+    animation: riseUp linear infinite;
+  }
+  
+  @keyframes riseUp {
+    0% {
+      transform: translateY(105vh) rotate(0deg);
+      opacity: 0;
+    }
+    15% { opacity: 0.65; }
+    85% { opacity: 0.65; }
+    100% {
+      transform: translateY(-10vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+  
+  /* =========================================================
+   4. SCREEN 1: VIBRANT ANIMATED WELCOME SPLASH (EN + HI)
+   ========================================================= */
+.welcome-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(-45deg, #ff6b6b, #ff9f1c, #ffbe0b, #ff4d6d, #8338ec, #3a86ff);
+    background-size: 400% 400%;
+    animation: partyBgFlow 10s ease infinite;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  
+  /* Floating festive confetti & lanterns across the splash backdrop */
+  .welcome-overlay::before,
+  .welcome-overlay::after {
+    content: "🎉   ✨   🪔   🎂   🌺   🎊   💛   ✨   🎉   🪔";
+    position: fixed;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    letter-spacing: 1.2rem;
+    pointer-events: none;
+    opacity: 0.75;
+    z-index: 0;
+  }
+  
+  .welcome-overlay::before {
+    top: 4%;
+    animation: driftBannerLeft 14s linear infinite alternate;
+  }
+  
+  .welcome-overlay::after {
+    bottom: 4%;
+    animation: driftBannerRight 14s linear infinite alternate;
+  }
+  
+  @keyframes partyBgFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  
+  @keyframes driftBannerLeft {
+    0% { transform: translateX(-6%) translateY(0px); }
+    100% { transform: translateX(6%) translateY(-8px); }
+  }
+  
+  @keyframes driftBannerRight {
+    0% { transform: translateX(6%) translateY(0px); }
+    100% { transform: translateX(-6%) translateY(8px); }
+  }
+  
+  .welcome-card {
+    position: relative;
+    z-index: 2;
+    max-width: 690px;
+    width: 100%;
+    background: rgba(255, 253, 249, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #2b1d14;
+    border-radius: 30px;
+    padding: clamp(28px, 5vw, 46px);
+    text-align: center;
+    border: 4px solid transparent;
+    background-clip: padding-box;
+    box-shadow:
+      0 25px 60px rgba(35, 10, 45, 0.35),
+      0 0 0 4px rgba(255, 215, 0, 0.65);
+    animation:
+      cardEntrance 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+      cardFloat 4s ease-in-out 0.8s infinite alternate;
+  }
+  
+  /* Top decorative festive crown & flowers inside the card */
+  .welcome-card::before {
+    content: "🌺 👑 🪔 👑 🌺";
+    display: block;
+    font-size: 1.5rem;
+    letter-spacing: 0.35rem;
+    margin-bottom: 10px;
+    animation: bounceIcons 2s ease-in-out infinite;
+  }
+  
+  @keyframes cardEntrance {
+    0% {
+      opacity: 0;
+      transform: scale(0.82) translateY(35px) rotate(-2deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0) rotate(0deg);
+    }
+  }
+  
+  @keyframes cardFloat {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-7px); }
+  }
+  
+  @keyframes bounceIcons {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-5px) scale(1.08); }
+  }
+  
+  .welcome-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #ff5400, #ffbd00, #ff006e);
+    background-size: 200% auto;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    box-shadow: 0 6px 18px rgba(255, 84, 0, 0.35);
+    animation: shimmerSweep 3s linear infinite;
+  }
+  
+  /* Shimmering Animated Multi-Colour English Heading */
+  .welcome-title-en {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 6.2vw, 3.6rem);
+    margin: 0 0 10px;
+    line-height: 1.12;
+    background: linear-gradient(90deg, #d90429, #f77f00, #d62828, #8338ec, #d90429);
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation:
+      shimmerSweep 4s linear infinite,
+      titleWave 2.8s ease-in-out infinite alternate;
+  }
+  
+  /* Shimmering Animated Hindi Heading */
+  .welcome-title-hi {
+    font-family: var(--font-hindi);
+    font-size: clamp(1.55rem, 4.5vw, 2.35rem);
+    margin: 0 0 22px;
+    font-weight: 800;
+    line-height: 1.38;
+    background: linear-gradient(90deg, #e85d04, #d00000, #9d4edd, #e85d04);
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation:
+      shimmerSweep 4.5s linear infinite reverse,
+      titleWave 3.2s ease-in-out 0.4s infinite alternate;
+  }
+  
+  @keyframes shimmerSweep {
+    0% { background-position: 0% center; }
+    100% { background-position: 250% center; }
+  }
+  
+  @keyframes titleWave {
+    0% { transform: scale(1) rotate(-0.6deg); }
+    100% { transform: scale(1.03) rotate(0.6deg); }
+  }
+  
+  .welcome-wishes {
+    background: linear-gradient(145deg, #fff5eb 0%, #ffe8f3 50%, #fff8dc 100%);
+    border: 2px solid rgba(255, 133, 0, 0.35);
+    border-radius: 20px;
+    padding: 20px 22px;
+    margin-bottom: 28px;
+    box-shadow: inset 0 2px 12px rgba(255, 183, 3, 0.15);
+    animation: fadeSlideUp 0.9s ease 0.25s both;
+  }
+  
+  .wish-en {
+    font-size: clamp(1rem, 2.5vw, 1.14rem);
+    line-height: 1.65;
+    margin: 0 0 14px;
+    color: #3d2010;
+    font-weight: 500;
+  }
+  
+  .wish-hi {
+    font-family: var(--font-hindi);
+    font-size: clamp(1.06rem, 2.7vw, 1.22rem);
+    line-height: 1.8;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 2px dashed rgba(232, 93, 4, 0.35);
+    color: #2b1409;
+    font-weight: 600;
+  }
+  
+  @keyframes fadeSlideUp {
+    0% {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 13px 26px;
+    border-radius: 999px;
+    box-shadow: 0 8px 22px var(--primary-glow);
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 12px 28px var(--primary-glow);
+  }
+  
+  /* High-energy festive CTA button with glossy light sweep */
+  .btn-glow {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, #ff5400, #ff006e, #ff9e00, #ff5400);
+    background-size: 300% 100%;
+    font-size: clamp(1.02rem, 2.8vw, 1.18rem);
+    padding: 17px 34px;
+    letter-spacing: 0.02em;
+    animation:
+      shimmerSweep 3.5s linear infinite,
+      pulseGlow 1.8s ease-in-out infinite;
+  }
+  
+  .btn-glow::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 40%;
+    height: 200%;
+    background: rgba(255, 255, 255, 0.45);
+    transform: rotate(25deg);
+    animation: glossySwipe 2.8s ease-in-out infinite;
+  }
+  
+  @keyframes glossySwipe {
+    0% { left: -60%; }
+    45%, 100% { left: 130%; }
+  }
+  
+  @keyframes pulseGlow {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 10px 28px rgba(255, 0, 110, 0.42);
+    }
+    50% {
+      transform: scale(1.04);
+      box-shadow: 0 14px 38px rgba(255, 84, 0, 0.68);
+    }
+  }
+  
+  /* =========================================================
+     5. PERSISTENT TOP CONTROL & NAVIGATION BAR
+     ========================================================= */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  }
+  
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--primary);
+  }
+  
+  .brand-icon {
+    font-size: 1.4rem;
+  }
+  
+  .main-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .nav-btn {
+    background: transparent;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  
+  .nav-btn:hover {
+    background: var(--accent-soft);
+  }
+  
+  .nav-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px var(--primary-glow);
+  }
+  
+  .utility-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .music-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-alt);
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+  }
+  
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #9ca3af;
+    margin-left: 4px;
+  }
+  
+  .status-dot.playing {
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    animation: blinkDot 1.2s infinite alternate;
+  }
+  
+  @keyframes blinkDot {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+  }
+  
+  .ctrl-btn {
+    background: var(--surface-solid);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+  }
+  
+  .ctrl-btn:hover {
+    background: var(--accent-soft);
+  }
+  
+  .ctrl-accent {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+  }
+  
+  .ctrl-accent:hover {
+    filter: brightness(1.06);
+  }
+  
+  /* =========================================================
+     6. MAIN APP CONTAINER & PAGE HEADERS
+     (No z-index here so enlarged photos escape above backdrop)
+     ========================================================= */
+  .app-container {
+    position: relative;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 16px 70px;
+  }
+  
+  .page-header {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto 22px;
+  }
+  
+  .page-header h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4.5vw, 2.6rem);
+    margin: 0 0 8px;
+    color: var(--primary);
+  }
+  
+  .interaction-guide {
+    display: inline-block;
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    font-size: clamp(0.86rem, 2.3vw, 0.98rem);
+    color: var(--ink);
+    margin: 6px 0 0;
+    box-shadow: var(--shadow-md);
+  }
+  
+  /* =========================================================
+     7. COMPACT INTERACTIVE CANDLE BANNER
+     ========================================================= */
+  .candle-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    max-width: 540px;
+    margin: 0 auto 30px;
+    padding: 14px 22px;
+    background: var(--surface);
+    backdrop-filter: blur(10px);
+    border-radius: 22px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .mini-candle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  
+  .flame {
+    width: 15px;
+    height: 24px;
+    background: radial-gradient(circle at 50% 75%, #fff9b0 0%, #ffb703 55%, #fb5607 100%);
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    box-shadow: 0 0 14px #ffb703, 0 0 26px rgba(251, 86, 7, 0.65);
+    animation: flicker 0.85s infinite alternate ease-in-out;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  
+  .flame.out {
+    opacity: 0;
+    transform: scale(0.2) translateY(-8px);
+    animation: none;
+  }
+  
+  @keyframes flicker {
+    0% { transform: scale(1) rotate(-3deg); }
+    100% { transform: scale(1.08, 0.94) rotate(3deg); }
+  }
+  
+  .wick {
+    width: 3px;
+    height: 6px;
+    background: #3d2c2e;
+  }
+  
+  .candle-stick {
+    width: 18px;
+    height: 36px;
+    border-radius: 4px;
+    background: repeating-linear-gradient(-45deg, #fff, #fff 5px, #ef476f 5px, #ef476f 10px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  
+  .candle-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+  }
+  
+  #wish-status {
+    font-weight: 700;
+    font-size: 0.96rem;
+  }
+  
+  .candle-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  /* =========================================================
+     8. SCATTERED 5-PHOTO BOARD (1-CLICK ENLARGE, 2-CLICK FLIP)
+     ========================================================= */
+  .scattered-board {
+    position: relative;
+    width: 100%;
+    min-height: 760px;
+    margin: 0 auto;
+  }
+  
+  .photo-node {
+    position: absolute;
+    width: 280px;
+    height: 350px;
+    perspective: 1200px;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    z-index: 20;
+    transition:
+      top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  
+  /* Organic Scattered Coordinates & Tilts on Desktop */
+  #node-1 {
+    top: 10px;
+    left: 3%;
+    transform: rotate(-4.5deg);
+  }
+  
+  #node-2 {
+    top: 25px;
+    left: 38%;
+    transform: rotate(3.2deg);
+  }
+  
+  #node-3 {
+    top: 15px;
+    left: 72%;
+    transform: rotate(-2.8deg);
+  }
+  
+  #node-4 {
+    top: 390px;
+    left: 18%;
+    transform: rotate(4deg);
+  }
+  
+  #node-5 {
+    top: 385px;
+    left: 56%;
+    transform: rotate(-3.5deg);
+  }
+  
+  .photo-node:hover:not(.enlarged) {
+    z-index: 40;
+    transform: scale(1.04) rotate(0deg);
+  }
+  
+  /* SINGLE-CLICK ENLARGED STATE (Crisp & sharp above blurred backdrop) */
+  .photo-node.enlarged {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: min(90vw, 480px) !important;
+    height: min(80vh, 580px) !important;
+    transform: translate(-50%, -50%) rotate(0deg) !important;
+    z-index: 1200 !important;
+    filter: none !important;
+  }
+  
+  .zoom-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 12, 8, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1050;
+    cursor: pointer;
+  }
+  
+  /* 3D FLIP CARD INNER */
+  .photo-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  
+  /* DOUBLE-CLICK FLIPPED STATE (Hides photo, shows roast) */
+  .photo-node.flipped .photo-card-inner {
+    transform: rotateY(180deg);
+  }
+  
+  .photo-front,
+  .photo-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  
+  .photo-front {
+    background: #ffffff;
+    color: #2b1d14;
+    padding: 12px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: opacity 0.25s ease;
+  }
+  
+  .photo-node.flipped .photo-front {
+    opacity: 0;
+    pointer-events: none;
+  }
+  
+  .photo-tag {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(43, 29, 20, 0.78);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    z-index: 2;
+  }
+  
+  .photo-front img {
+    width: 100%;
+    height: calc(100% - 36px);
+    object-fit: cover;
+    border-radius: 8px;
+    background: #f3e8dc;
+    display: block;
+  }
+  
+  .photo-node.enlarged .photo-front img {
+    object-fit: contain;
+    background: #1a1410;
+  }
+  
+  .photo-label {
+    margin-top: auto;
+    padding-top: 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    text-align: center;
+    color: #2b1d14;
+  }
+  
+  /* BACK FACE: RESPECTFUL NANI ROAST */
+  .photo-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(155deg, #fffdf8 0%, #fff0d9 100%);
+    color: #2b1d14;
+    border: 2px solid var(--accent);
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .roast-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  
+  .photo-back h3 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+    margin: 0 0 10px;
+  }
+  
+  .photo-back p {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    margin: 0 0 14px;
+    color: #3a271b;
+  }
+  
+  .flip-back-hint {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: rgba(217, 78, 31, 0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  
+  /* =========================================================
+     9. QUIRKY MOBILE & LAPTOP MINI-GAMES
+     ========================================================= */
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    align-items: stretch;
+  }
+  
+  .game-card {
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .game-card h3 {
+    font-family: var(--font-display);
+    color: var(--primary);
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+  }
+  
+  .game-desc {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    margin: 0 0 14px;
+    line-height: 1.45;
+  }
+  
+  .game-hud {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    background: var(--surface-alt);
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+  }
+  
+  /* Game 1: Canvas Treat Catcher */
+  #catcher-canvas {
+    width: 100%;
+    max-width: 320px;
+    height: 340px;
+    background: linear-gradient(180deg, #fff8ec 0%, #fde6c4 100%);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    margin-bottom: 14px;
+    touch-action: none;
+    display: block;
+  }
+  
+  /* Game 2: Dialogue Spinner */
+  .spinner-box {
+    width: 100%;
+    min-height: 220px;
+    background: var(--surface-alt);
+    border: 2px dashed var(--accent);
+    border-radius: 18px;
+    padding: 22px 16px;
+    margin: auto 0 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .spinner-emoji {
+    font-size: 3.4rem;
+    margin-bottom: 12px;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  
+  .spinner-emoji.spinning {
+    transform: rotate(720deg) scale(1.2);
+  }
+  
+  #spinner-result {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 0;
+  }
+  
+  /* Game 3: Memory Match Grid */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 320px;
+    margin: auto 0 16px;
+  }
+  
+  .memory-tile {
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    border-radius: 12px;
+    font-size: 1.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  }
+  
+  .memory-tile.revealed,
+  .memory-tile.matched {
+    background: #ffffff;
+    color: #2b1d14;
+    border: 2px solid var(--accent);
+  }
+  
+  .memory-tile.matched {
+    background: #dcfce7;
+    border-color: #16a34a;
+  }
+  
+  /* =========================================================
+     10. INSTRUCTIONS & ABOUT WEBSITE PAGE (EN + HI TOGGLE)
+     ========================================================= */
+  .about-card {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    padding: clamp(22px, 4vw, 38px);
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .about-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 20px;
+  }
+  
+  .about-header-row h2 {
+    font-family: var(--font-display);
+    color: var(--primary);
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+  }
+  
+  .about-content h3 {
+    font-family: var(--font-display);
+    color: var(--primary);
+    margin: 18px 0 8px;
+    font-size: 1.25rem;
+  }
+  
+  .about-content p {
+    line-height: 1.65;
+    margin: 0 0 14px;
+  }
+  
+  .instruction-list {
+    padding-left: 20px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    line-height: 1.65;
+  }
+  
+  .hindi-panel {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 2px dashed var(--accent);
+    font-family: var(--font-hindi);
+  }
+  
+  .hindi-panel h3 {
+    font-family: var(--font-hindi);
+  }
+  
+  /* =========================================================
+     11. RESPONSIVE BREAKPOINTS (TABLETS & PHONES)
+     ========================================================= */
+  @media (max-width: 1024px) {
+    .scattered-board {
+      min-height: 820px;
+    }
+  
+    .photo-node {
+      width: 245px;
+      height: 315px;
+    }
+  
+    #node-1 { top: 10px; left: 2%; }
+    #node-2 { top: 20px; left: 36%; }
+    #node-3 { top: 10px; left: 69%; }
+    #node-4 { top: 370px; left: 15%; }
+    #node-5 { top: 375px; left: 54%; }
+  }
+  
+  @media (max-width: 768px) {
+    .top-bar {
+      justify-content: center;
+      padding: 10px 12px;
+    }
+  
+    /* Scattered playful stagger layout optimized for vertical phone screens */
+    .scattered-board {
+      position: static;
+      min-height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 8px 0 24px;
+    }
+  
+    .photo-node {
+      position: relative;
+      top: auto !important;
+      left: auto !important;
+      width: min(88vw, 330px);
+      height: 390px;
+    }
+  
+    #node-1 { transform: rotate(-2.5deg) translateX(-8px); }
+    #node-2 { transform: rotate(2.4deg) translateX(8px); }
+    #node-3 { transform: rotate(-2deg) translateX(-6px); }
+    #node-4 { transform: rotate(2.6deg) translateX(7px); }
+    #node-5 { transform: rotate(-2.2deg) translateX(-5px); }
+  
+    .candle-banner {
+      flex-direction: column;
+      text-align: center;
+    }
+  
+    .candle-info {
+      align-items: center;
+      text-align: center;
+    }
+  }
